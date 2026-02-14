@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Origination Nexus v16.0 👑</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* 🎨 THEME ENGINE */
+            --primary: #00f260;
+            --primary-dark: #00b347;
+            --bg-body: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #ffffff;
+            --text-sec: #94a3b8;
+            --navbar-bg: rgba(30, 41, 59, 0.95);
+            --btn-dark-bg: #334155;
+            --btn-dark-shadow: #1e293b;
+            
+            --font: 'Outfit', sans-serif;
+            --btn-radius: 18px; /* Slightly rounder for A54 Modern look */
+            --btn-depth: 4px;
+        }
+
+        /* ☀️ LIGHT THEME */
+        body.light-mode {
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sec: #64748b;
+            --navbar-bg: rgba(255, 255, 255, 0.95);
+            --btn-dark-bg: #e2e8f0;
+            --btn-dark-shadow: #cbd5e1;
+        }
+
+        /* RESET & A54 OPTIMIZATIONS */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        input, textarea, select { 
+            user-select: text !important; 
+            -webkit-user-select: text !important; 
+            font-family: var(--font);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font);
+            margin: 0; padding: 0;
+            height: 100dvh; width: 100vw;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* ANIMATED BG */
+        .bg-glow {
+            position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
+            background: radial-gradient(circle, rgba(0, 242, 96, 0.06) 0%, transparent 60%);
+            animation: rotateBg 25s linear infinite; z-index: -1; pointer-events: none;
+        }
+        @keyframes rotateBg { from {transform: rotate(0deg);} to {transform: rotate(360deg);} }
+
+        /* VIEW SYSTEM */
+        .view { display: none; flex: 1; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+        .view.active { display: flex; animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+
+        /* COMPONENTS */
+        .navbar {
+            padding: 16px 24px;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 50;
+        }
+        .brand { font-weight: 900; font-size: 20px; letter-spacing: -0.5px; color: var(--primary); }
+        .coin-badge { background: rgba(255,215,0,0.1); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255, 215, 0, 0.4); color: #fbbf24; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+
+        .content { flex: 1; overflow-y: auto; padding: 24px; padding-bottom: 120px; }
+
+        /* 3D BUTTONS */
+        .btn-3d {
+            width: 100%; padding: 18px; border: none; border-radius: var(--btn-radius);
+            font-family: var(--font); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            color: #fff; cursor: pointer; position: relative;
+            transform: translateY(0); transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-green { background: var(--primary); color: #002e12; }
+        .btn-blue { background: #3b82f6; }
+        .btn-amazon { background: #FFD814; color: #000; border: 1px solid #FCD200; }
+        .btn-dark { background: var(--btn-dark-bg); color: var(--text-sec); box-shadow: none; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .light-mode .btn-dark { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-3d:active { transform: scale(0.96); }
+
+        /* INPUTS */
+        .glass-input {
+            width: 100%; padding: 18px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2); color: var(--text-main); margin-bottom: 15px; font-family: var(--font); font-weight: 600; font-size: 16px;
+        }
+        .light-mode .glass-input { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+        select.glass-input { appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 20px top 50%; background-size: 10px auto; }
+
+        /* CARDS */
+        .glass-card {
+            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px; padding: 24px; margin-bottom: 24px;
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+        }
+        .light-mode .glass-card { border: 1px solid #e2e8f0; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05); }
+
+        /* QUIZ UI */
+        .quiz-option {
+            width: 100%; padding: 20px; margin-bottom: 12px; text-align: left;
+            background: var(--btn-dark-bg); color: var(--text-main); border-radius: 18px; font-weight: 600;
+            border: 2px solid transparent; transition: 0.2s; cursor: pointer; display: flex; align-items: center;
+        }
+        .light-mode .quiz-option { background: #f1f5f9; color: #1e293b; }
+        .quiz-option .circle { margin-left: auto; font-size: 18px; opacity: 0.5; }
+        .quiz-option.selected { border-color: var(--primary); background: rgba(0, 242, 96, 0.1); }
+        .quiz-option.correct { background: #22c55e !important; border-color: #22c55e; color: #fff; }
+        .quiz-option.wrong { background: #ef4444 !important; border-color: #ef4444; opacity: 0.8; color: white; }
+
+        /* ALERT */
+        #custom-alert-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 999; display: none; justify-content: center; align-items: center; }
+        .alert-box { background: var(--card-bg); width: 85%; max-width: 340px; padding: 30px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body class="">
+    <div class="bg-glow"></div>
+
+    <div id="custom-alert-overlay">
+        <div class="alert-box">
+            <div id="alert-title" class="alert-title" style="font-size: 22px; font-weight: 900; margin-bottom: 10px;">MESSAGE</div>
+            <div id="alert-msg" class="alert-msg" style="margin-bottom: 20px; line-height: 1.6; color: var(--text-sec);"></div>
+            <button class="btn-3d btn-green" onclick="closeCustomAlert()">OKAY</button>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIN ==================== -->
+    <div id="view-login" class="view active">
+        <div class="content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <div style="margin-bottom: 40px;">
+                <h1 style="font-size: 42px; margin: 0; letter-spacing: -2px;">NEXUS</h1>
+                <p style="color: var(--primary); font-weight: 700; letter-spacing: 2px;">ORIGINATION v16.0</p>
+            </div>
+            
+            <div class="glass-card" style="width: 100%;">
+                <input type="text" id="username-input" class="glass-input" placeholder="Enter Your Name">
+                <button id="btn-login" class="btn-3d btn-green" onclick="handleLogin()">START SESSION 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HOME ==================== -->
+    <div id="view-home" class="view">
+        <div class="navbar">
+            <div class="brand">NEXUS</div>
+            <div class="coin-badge" onclick="switchView('view-shop')">🪙 <span id="coin-display">0</span></div>
+        </div>
+        <div class="content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <div style="font-size: 13px; color: var(--text-sec); font-weight: 700;">CEO DASHBOARD</div>
+                    <div id="user-display" style="font-size: 28px; font-weight: 900; letter-spacing: -1px;">Boss Aryan</div>
+                </div>
+                <button class="btn-3d btn-dark" style="width: auto; padding: 12px;" onclick="switchView('view-settings')">⚙️</button>
+            </div>
+
+            <button class="btn-3d btn-blue" style="height: 100px; font-size: 20px; margin-bottom: 25px;" onclick="startQuiz('Current Affairs Today', 5)">
+                🌍 CURRENT AFFAIRS MODE
+            </button>
+
+            <div class="glass-card">
+                <h3 style="margin-top: 0; font-size: 18px;">⚡ QUIZ FABRICATOR</h3>
+                <input id="custom-topic" type="text" class="glass-input" placeholder="Topic? (e.g. AI, Space)">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <button id="btn-q5" class="btn-3d btn-green" onclick="setQCount(5)">5</button>
+                    <button id="btn-q10" class="btn-3d btn-dark" onclick="setQCount(10)">10</button>
+                    <button id="btn-q25" class="btn-3d btn-dark" onclick="setQCount(25)">25</button>
+                    <button id="btn-q48" class="btn-3d btn-dark" onclick="setQCount(48)">48</button>
+                </div>
+                
+                <button class="btn-3d btn-amazon" onclick="fabricateQuiz()">GENERATE NOW ⚡</button>
+            </div>
+
+            <h4 style="color: var(--text-sec); margin-bottom: 15px; font-size: 12px; font-weight: 800;">QUICK ACCESS</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <button class="btn-3d btn-dark" onclick="startQuiz('General Knowledge', 5)">🧠 GK</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('Science', 5)">🧪 Science</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('Technology', 5)">💻 Tech</button>
+                <button class="btn-3d btn-dark" onclick="startQuiz('History', 5)">🏛️ History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== QUIZ ==================== -->
+    <div id="view-quiz" class="view">
+        <div class="navbar">
+            <button class="btn-3d btn-dark" style="width: auto; padding: 5px 15px;" onclick="quitQuiz()">✕</button>
+            <div style="flex:1; margin: 0 15px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden;">
+                <div id="progress-bar" style="width:0%; height:100%; background: var(--primary); transition: width 0.5s;"></div>
+            </div>
+            <div style="font-size: 20px; font-weight: bold;">∞</div>
+        </div>
+
+        <div class="content" style="display: flex; flex-direction: column; justify-content: center;">
+            <div id="loader" style="text-align: center; display: none;">
+                <div style="font-size: 60px; animation: pop 0.6s infinite alternate;">📡</div>
+                <p style="font-weight: 800; margin-top: 20px; font-size: 18px;">CONTACTING PROVIDER...</p>
+                <p id="loader-error" style="color: #ef4444; font-size: 12px; margin-top: 10px; white-space: pre-wrap;"></p>
+            </div>
+
+            <div id="quiz-ui" style="display: none;">
+                <div class="glass-card">
+                    <span id="q-progress" style="font-size: 12px; color: var(--primary); font-weight: 800;">QUESTION 1</span>
+                    <h2 id="q-text" style="margin-top: 15px; line-height: 1.4; font-size: 22px;">Loading...</h2>
+                </div>
+                <div id="options-area"></div>
+                <button id="check-btn" class="btn-3d btn-dark" style="margin-top: 20px;" onclick="checkAnswer()" disabled>CHECK ANSWER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <div id="view-settings" class="view">
+        <div class="navbar">
+            <button class="btn-3d btn-dark" style="width: auto; padding: 5px 15px;" onclick="switchView('view-home')">←</button>
+            <div>SETTINGS</div>
+            <div></div>
+        </div>
+        <div class="content">
+            <div class="glass-card" style="text-align: center;">
+                <div class="avatar" style="width: 80px; height: 80px; margin: 0 auto 10px; background: #333; border-radius: 50%;"></div>
+                <h2 id="settings-name">Boss Aryan</h2>
+            </div>
+
+            <div class="glass-card">
+                <h3>💡 DISPLAY</h3>
+                <button class="btn-3d btn-dark" onclick="toggleLightMode()" id="btn-theme">☀️ ENABLE FLASH LIGHT</button>
+            </div>
+
+            <!-- 🔑 UNIVERSAL API CONFIG -->
+            <div class="glass-card">
+                <h3>🔑 PROVIDER SETUP</h3>
+                
+                <p style="font-size: 12px; margin-bottom: 5px; font-weight: 700;">Select Your Brain:</p>
+                <select id="ai-provider" class="glass-input" onchange="saveProvider()">
+                    <option value="sambanova">SambaNova (keys: 4f6...)</option>
+                    <option value="hyperbolic">Hyperbolic (keys: k_...)</option>
+                    <option value="groq">Groq Cloud (keys: gsk_...)</option>
+                    <option value="huggingface">Hugging Face (Free)</option>
+                    <option value="openai">OpenAI (Standard)</option>
+                    <option value="qwen">Qwen (Official)</option>
+                    <option value="custom">Custom URL</option>
+                </select>
+                
+                <!-- API KEY -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <p style="font-size: 12px; margin: 0;">API Key:</p>
+                    <button style="background:none; border:none; color:var(--primary); font-size:16px;" onclick="toggleKeyVis()">👁️</button>
+                </div>
+                <input type="password" id="api-key" class="glass-input" placeholder="Paste key here..." oninput="saveKey()" onchange="saveKey()">
+                <div id="key-status" style="font-size: 10px; color: var(--primary); height: 15px; margin-bottom: 10px;"></div>
+                
+                <!-- BASE URL -->
+                <div id="base-url-container">
+                    <p style="font-size: 12px; margin-bottom: 5px; margin-top: 10px;">Base URL (Auto-Filled):</p>
+                    <input type="text" id="base-url" class="glass-input" onchange="saveBaseUrl()">
+                </div>
+
+                <!-- MODEL NAME -->
+                <p style="font-size: 12px; margin-bottom: 5px; margin-top: 10px;">Model:</p>
+                <input type="text" id="model-name" class="glass-input" onchange="saveModelName()">
+                
+                <!-- NEW: CONNECTION TESTER -->
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn-3d btn-blue" style="font-size: 12px; padding: 12px;" onclick="testConnection()">⚡ TEST CONNECTION</button>
+                    <p id="test-result" style="font-size: 11px; margin-top: 10px; color: var(--text-sec); min-height: 20px;"></p>
+                </div>
+            </div>
+
+            <div class="glass-card" style="text-align: center;">
+                <p style="font-size: 12px; color: var(--text-sec);">Origination Nexus v16.0</p>
+                <p style="color: var(--primary); font-weight: 900; font-size: 20px; margin-top: 10px;">Build by Aryan</p>
+                <p style="font-size: 14px; opacity: 0.8; font-weight: bold;">CEO of Origination</p>
+            </div>
+            
+            <button class="btn-3d btn-red" onclick="logout()">LOG OUT</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ⚙️ CORE STATE ---
+        let user = {
+            name: "Guest", coins: 0, theme: "#00f260", lightMode: false, 
+            apiKey: "", provider: "sambanova", 
+            modelName: "Meta-Llama-3.1-8B-Instruct",
+            baseUrl: "https://api.sambanova.ai/v1"
+        };
+
+        // LOAD STORAGE
+        try {
+            user.name = localStorage.getItem('nexus_name') || "";
+            user.coins = parseInt(localStorage.getItem('nexus_coins') || "0");
+            user.theme = localStorage.getItem('nexus_theme') || "#00f260";
+            user.lightMode = localStorage.getItem('nexus_light') === 'true';
+            user.apiKey = localStorage.getItem('nexus_key') || "";
+            user.provider = localStorage.getItem('nexus_provider') || "sambanova";
+            user.modelName = localStorage.getItem('nexus_model') || "Meta-Llama-3.1-8B-Instruct";
+            user.baseUrl = localStorage.getItem('nexus_base_url') || "https://api.sambanova.ai/v1";
+        } catch (e) {}
+
+        let quizData = [];
+        let qIndex = 0;
+        let score = 0;
+        let selected = null;
+        let qCount = 5;
+
+        // INIT
+        applyTheme(user.theme);
+        if(user.lightMode) document.body.classList.add('light-mode');
+        document.getElementById('api-key').value = user.apiKey;
+        document.getElementById('ai-provider').value = user.provider;
+        document.getElementById('base-url').value = user.baseUrl;
+        document.getElementById('model-name').value = user.modelName;
+        
+        if(user.name && user.name !== "Guest") {
+            updateUserUI();
+            switchView('view-home');
+        }
+
+        // --- 🚨 ALERT ---
+        function showAlert(title, msg, callback) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-msg').innerText = msg;
+            const overlay = document.getElementById('custom-alert-overlay');
+            overlay.style.display = 'flex';
+            window.currentAlertCallback = callback;
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert-overlay').style.display = 'none';
+            if(window.currentAlertCallback) { window.currentAlertCallback(); window.currentAlertCallback = null; }
+        }
+
+        // --- 🔐 AUTH ---
+        function handleLogin() {
+            const btn = document.getElementById('btn-login');
+            btn.innerText = "ACCESSING...";
+            const name = document.getElementById('username-input').value.trim();
+            if(name) {
+                user.name = name; user.coins = 50; 
+                saveUser(); updateUserUI();
+                showAlert("NEXUS ACCESS", `Welcome, CEO ${name}! +50 Coins added.`, () => switchView('view-home'));
+            } else {
+                btn.innerText = "START SESSION 🚀";
+                showAlert("ERROR", "Please Enter Your Name!");
+            }
+        }
+
+        function logout() { if(confirm("Log out?")) { try { localStorage.clear(); } catch(e){} location.reload(); } }
+        function saveUser() { try { localStorage.setItem('nexus_name', user.name); localStorage.setItem('nexus_coins', user.coins); localStorage.setItem('nexus_theme', user.theme); localStorage.setItem('nexus_light', user.lightMode); } catch(e){} }
+        
+        function saveKey() { 
+            let rawKey = document.getElementById('api-key').value;
+            user.apiKey = rawKey.replace(/[\s\u200B-\u200D\uFEFF]/g, "").trim(); 
+            try { localStorage.setItem('nexus_key', user.apiKey); } catch(e){} 
+            
+            const statusEl = document.getElementById('key-status');
+            statusEl.innerText = user.apiKey.length > 5 ? "✅ Key Stored" : "";
+        }
+
+        // --- 🧠 PROVIDER LOGIC ---
+        function saveProvider() { 
+            user.provider = document.getElementById('ai-provider').value; 
+            const baseUrlInput = document.getElementById('base-url');
+            const modelInput = document.getElementById('model-name');
+
+            // AUTO-FILL PRESETS
+            if (user.provider === 'sambanova') {
+                baseUrlInput.value = "https://api.sambanova.ai/v1";
+                modelInput.value = "Meta-Llama-3.1-8B-Instruct";
+            } else if (user.provider === 'hyperbolic') {
+                baseUrlInput.value = "https://api.hyperbolic.xyz/v1";
+                modelInput.value = "meta-llama/Meta-Llama-3.1-8B-Instruct";
+            } else if (user.provider === 'groq') {
+                baseUrlInput.value = "https://api.groq.com/openai/v1";
+                modelInput.value = "llama3-8b-8192";
+            } else if (user.provider === 'huggingface') {
+                baseUrlInput.value = "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.3/v1";
+                modelInput.value = "mistralai/Mistral-7B-Instruct-v0.3";
+            } else if (user.provider === 'openai') {
+                baseUrlInput.value = "https://api.openai.com/v1";
+                modelInput.value = "gpt-3.5-turbo";
+            } else if (user.provider === 'qwen') {
+                baseUrlInput.value = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1";
+                modelInput.value = "qwen-turbo";
+            }
+
+            saveBaseUrl();
+            saveModelName();
+            try { localStorage.setItem('nexus_provider', user.provider); } catch(e){} 
+        }
+
+        function saveModelName() { user.modelName = document.getElementById('model-name').value.trim(); try { localStorage.setItem('nexus_model', user.modelName); } catch(e){} }
+        function saveBaseUrl() { 
+            let url = document.getElementById('base-url').value.trim();
+            if(url.endsWith('/')) url = url.slice(0, -1);
+            user.baseUrl = url; 
+            try { localStorage.setItem('nexus_base_url', user.baseUrl); } catch(e){} 
+        }
+
+        function toggleKeyVis() {
+            const inp = document.getElementById('api-key');
+            inp.type = inp.type === "password" ? "text" : "password";
+        }
+
+        function updateUserUI() { document.getElementById('user-display').innerText = user.name; document.getElementById('settings-name').innerText = user.name; document.getElementById('coin-display').innerText = user.coins; }
+        function toggleLightMode() { user.lightMode = !user.lightMode; if(user.lightMode) { document.body.classList.add('light-mode'); document.getElementById('btn-theme').innerText = "🌑 ENABLE DARK MODE"; } else { document.body.classList.remove('light-mode'); document.getElementById('btn-theme').innerText = "☀️ ENABLE FLASH LIGHT"; } saveUser(); }
+        function setTheme(color) { applyTheme(color); }
+        function applyTheme(color) { document.documentElement.style.setProperty('--primary', color); document.documentElement.style.setProperty('--primary-dark', color === 'gold' ? 'orange' : color); }
+        function switchView(id) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function setQCount(n) { qCount = n; ['btn-q5', 'btn-q10', 'btn-q25', 'btn-q48'].forEach(id => document.getElementById(id).className = "btn-3d btn-dark"); document.getElementById(`btn-q${n}`).className = "btn-3d btn-green"; }
+
+        // --- ⚡ TESTER ---
+        async function testConnection() {
+            const status = document.getElementById('test-result');
+            status.innerText = "Pinging...";
+            status.style.color = "var(--text-main)";
+            
+            try {
+                let endpoint = user.baseUrl;
+                if (!endpoint.includes("chat/completions")) {
+                    if (!endpoint.endsWith("/")) endpoint += "/";
+                    endpoint += "chat/completions";
+                }
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${user.apiKey}` },
+                    body: JSON.stringify({
+                        model: user.modelName,
+                        messages: [{ role: "user", content: "Hi" }],
+                        max_tokens: 1
+                    })
+                });
+
+                if (res.ok) {
+                    status.innerText = "✅ SUCCESS! Connected.";
+                    status.style.color = "#22c55e";
+                } else {
+                    const err = await res.json().catch(()=>({}));
+                    status.innerText = `❌ ${res.status}: ${err.error?.message || res.statusText}`;
+                    status.style.color = "#ef4444";
+                }
+            } catch(e) {
+                status.innerText = `❌ Error: ${e.message}`;
+                status.style.color = "#ef4444";
+            }
+        }
+
+        // --- 🧠 UNIVERSAL API ENGINE ---
+        function fabricateQuiz() {
+            const topic = document.getElementById('custom-topic').value || "Random Facts";
+            startQuiz(topic, qCount);
+        }
+
+        async function startQuiz(topic, count) {
+            switchView('view-quiz');
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('loader-error').innerText = "";
+            document.getElementById('quiz-ui').style.display = 'none';
+            document.getElementById('progress-bar').style.width = "0%";
+            
+            if(!user.apiKey) { showAlert("MISSING KEY", "Enter API Key in Settings.", () => switchView('view-settings')); return; }
+
+            // 🛠️ THE FIX: EXPLICIT INSTRUCTION FOR FULL TEXT OPTIONS
+            const promptText = `Generate ${count} multiple choice questions about "${topic}".
+            
+            CRITICAL FORMATTING RULES:
+            1. Respond ONLY with a valid JSON array.
+            2. The "o" (options) array must contain the FULL TEXT of the answers, NOT just "A", "B", "C", "D".
+            
+            Example of CORRECT format:
+            [{"q":"What is 2+2?", "o":["3", "4", "5", "6"], "a":"4"}]
+
+            Example of WRONG format (DO NOT DO THIS):
+            [{"q":"What is 2+2?", "o":["A", "B", "C", "D"], "a":"B"}]`;
+
+            try {
+                let endpoint = user.baseUrl;
+                if (!endpoint.includes("chat/completions")) {
+                    if (!endpoint.endsWith("/")) endpoint += "/";
+                    endpoint += "chat/completions";
+                }
+
+                console.log("Calling:", endpoint, "Model:", user.modelName);
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json', 
+                        'Authorization': `Bearer ${user.apiKey}` 
+                    },
+                    body: JSON.stringify({
+                        model: user.modelName, 
+                        messages: [
+                            { role: "system", content: "You are a JSON quiz generator. Output only raw JSON." },
+                            { role: "user", content: promptText }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+                
+                if(!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    const errorBody = JSON.stringify(err);
+                    throw new Error(`API Error (${res.status}): ${err.error?.message || err.message || errorBody}`);
+                }
+                const data = await res.json();
+                const responseData = data.choices[0].message.content;
+
+                // PARSE JSON
+                let cleanText = responseData.replace(/```json/g, '').replace(/```/g, '').trim();
+                cleanText = cleanText.replace(/<think>[\s\S]*?<\/think>/g, "").trim(); // For DeepSeek
+                
+                quizData = JSON.parse(cleanText);
+                
+                // DATA SANITY CHECK
+                if(!quizData[0].o || quizData[0].o.length === 0) throw new Error("Generated quiz has empty options. Try again.");
+                
+                launchQuiz();
+
+            } catch(e) {
+                console.error(e);
+                document.getElementById('loader').style.display = 'none';
+                showAlert("GENERATION FAILED 🛑", e.message, () => switchView('view-settings'));
+            }
+        }
+
+        function launchQuiz() {
+            qIndex = 0; score = 0;
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('quiz-ui').style.display = 'block';
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = quizData[qIndex];
+            const pct = (qIndex / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = pct + "%";
+            document.getElementById('q-progress').innerText = `QUESTION ${qIndex + 1} / ${quizData.length}`;
+            document.getElementById('q-text').innerText = data.q;
+            
+            const area = document.getElementById('options-area');
+            area.innerHTML = '';
+            selected = null;
+            const checkBtn = document.getElementById('check-btn');
+            checkBtn.disabled = true; checkBtn.className = "btn-3d btn-dark"; checkBtn.innerText = "CHECK ANSWER"; checkBtn.onclick = checkAnswer;
+
+            data.o.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = "quiz-option";
+                // FIX: Ensure option text is visible
+                const letters = ["A", "B", "C", "D"];
+                const label = letters[idx] || "";
+                
+                btn.innerHTML = `<span style="font-weight:900; margin-right:15px; color:var(--primary);">${label}</span> <span>${opt}</span> <span class='circle'>⚪</span>`;
+                
+                btn.onclick = () => {
+                    document.querySelectorAll('.quiz-option').forEach(b => {
+                        b.classList.remove('selected');
+                        b.querySelector('.circle').innerText = "⚪";
+                    });
+                    btn.classList.add('selected'); 
+                    btn.querySelector('.circle').innerText = "🟢";
+                    selected = opt; 
+                    checkBtn.disabled = false; 
+                    checkBtn.className = "btn-3d btn-green";
+                };
+                area.appendChild(btn);
+            });
+        }
+
+        function checkAnswer() {
+            const data = quizData[qIndex];
+            const checkBtn = document.getElementById('check-btn');
+            let isCorrect = false;
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                const text = opt.querySelectorAll('span')[1].innerText; // Get the text content
+                
+                if (text === data.a) {
+                    opt.classList.add('correct');
+                    opt.querySelector('.circle').innerText = "✅";
+                } 
+                if (text === selected && selected !== data.a) {
+                    opt.classList.add('wrong');
+                    opt.querySelector('.circle').innerText = "❌";
+                }
+                if (text === selected && selected === data.a) isCorrect = true;
+            });
+            if(isCorrect) { score++; playDing(); fireConfetti(); checkBtn.innerText = "CORRECT! NEXT ➜"; } 
+            else { checkBtn.innerText = "WRONG. NEXT ➜"; checkBtn.className = "btn-3d btn-red"; }
+            checkBtn.onclick = nextQuestion;
+        }
+
+        function nextQuestion() { qIndex++; if(qIndex < quizData.length) renderQuestion(); else finishQuiz(); }
+        function finishQuiz() { document.getElementById('progress-bar').style.width = "100%"; user.coins += (score * 10); saveUser(); updateUserUI(); let msg = `Score: ${score}/${quizData.length}`; if(score === quizData.length) msg = "PERFECT SCORE! 🏆"; showAlert(msg, `+${score*10} Coins!\nTotal Balance: ${user.coins}`, () => switchView('view-home')); }
+        function quitQuiz() { if(confirm("Quit now?")) switchView('view-home'); }
+        function playDing() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.type = 'sine'; osc.frequency.setValueAtTime(800, ctx.currentTime); gain.gain.setValueAtTime(0.1, ctx.currentTime); osc.start(); osc.stop(ctx.currentTime + 0.1); } catch(e){} }
+        function fireConfetti() { for(let i=0; i<50; i++) { const c = document.createElement('div'); c.className = 'confetti'; c.style.left = Math.random()*100+'vw'; c.style.backgroundColor = `hsl(${Math.random()*360},100%,50%)`; c.style.animation = `fall ${Math.random()*2+1}s linear`; document.body.appendChild(c); setTimeout(()=>c.remove(), 3000); } }
+        const style = document.createElement('style'); style.innerHTML = `@keyframes fall { to {transform: translateY(100vh) rotate(720deg);} }`; document.head.appendChild(style);
+    </script>
+</body>
+</html>
